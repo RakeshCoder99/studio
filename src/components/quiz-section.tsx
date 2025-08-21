@@ -1,0 +1,161 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, ArrowRight, CheckCircle, Flag } from 'lucide-react';
+import type { QuizQuestion } from '@/types/quiz';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import StatusPanel from './status-panel';
+
+type QuizSectionProps = {
+  quizData: QuizQuestion[];
+  timerSettings: { duration: number; autoSubmit: boolean };
+  onQuizFinish: (finalAnswers: Record<number, number>) => void;
+  initialAnswers: Record<number, number>;
+};
+
+const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: QuizSectionProps) => {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [userAnswers, setUserAnswers] = useState<Record<number, number>>(initialAnswers);
+  const [timeLeft, setTimeLeft] = useState(timerSettings.duration * 60);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          if (timerSettings.autoSubmit) {
+            onQuizFinish(userAnswers);
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timerSettings.autoSubmit, onQuizFinish, userAnswers]);
+
+  const handleAnswerSelect = (answerIndex: string) => {
+    setUserAnswers((prev) => ({
+      ...prev,
+      [currentQuestionIndex]: parseInt(answerIndex, 10),
+    }));
+  };
+
+  const handleNext = () => {
+    if (currentQuestionIndex < quizData.length - 1) {
+      setCurrentQuestionIndex((prev) => prev + 1);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex((prev) => prev - 1);
+    }
+  };
+
+  const handleSubmit = () => {
+    onQuizFinish(userAnswers);
+  };
+  
+  const progress = ((Object.keys(userAnswers).length) / quizData.length) * 100;
+  const timerPercentage = (timeLeft / (timerSettings.duration * 60)) * 100;
+
+  const getTimerColor = () => {
+    if (timerPercentage < 10) return 'bg-red-600';
+    if (timerPercentage < 30) return 'bg-yellow-500';
+    return 'bg-green-500';
+  };
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+  };
+
+  const currentQuestion = quizData[currentQuestionIndex];
+
+  return (
+    <div className="w-full max-w-4xl relative">
+      <Card className="glassmorphism text-white border-primary/20 w-full">
+        <CardHeader>
+          <div className="flex justify-between items-center mb-4">
+            <CardTitle>Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
+            <div className="text-lg font-semibold bg-black/30 px-4 py-2 rounded-lg">{formatTime(timeLeft)}</div>
+          </div>
+          <Progress value={progress} className="w-full [&>div]:bg-accent" />
+          <div className="h-1.5 w-full bg-black/20 rounded-full mt-2">
+            <div
+              className={`h-1.5 rounded-full transition-all duration-500 ${getTimerColor()}`}
+              style={{ width: `${timerPercentage}%` }}
+            />
+          </div>
+        </CardHeader>
+        <CardContent>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentQuestionIndex}
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -50 }}
+              transition={{ duration: 0.3 }}
+            >
+              <CardDescription className="text-xl md:text-2xl text-white mb-6">{currentQuestion.question}</CardDescription>
+              <RadioGroup
+                value={userAnswers[currentQuestionIndex]?.toString()}
+                onValueChange={handleAnswerSelect}
+                className="space-y-4"
+              >
+                {currentQuestion.options.map((option, index) => (
+                  <div key={index} className="flex items-center">
+                    <RadioGroupItem value={index.toString()} id={`option-${index}`} className="hidden" />
+                    <Label
+                      htmlFor={`option-${index}`}
+                      className={`flex items-center p-4 rounded-lg cursor-pointer transition-all w-full border-2 ${
+                        userAnswers[currentQuestionIndex] === index
+                          ? 'border-accent bg-accent/20'
+                          : 'border-transparent bg-black/20 hover:bg-black/40'
+                      }`}
+                    >
+                       <span className={`w-6 h-6 rounded-full border-2 mr-4 flex-shrink-0 ${userAnswers[currentQuestionIndex] === index ? 'border-accent' : 'border-gray-500'}`}>
+                           {userAnswers[currentQuestionIndex] === index && <motion.div initial={{scale:0}} animate={{scale:1}} className="w-full h-full rounded-full bg-accent" />}
+                       </span>
+                      {option}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </motion.div>
+          </AnimatePresence>
+        </CardContent>
+        <CardFooter className="flex justify-between">
+          <Button onClick={handlePrev} disabled={currentQuestionIndex === 0} variant="outline" className="bg-transparent hover:bg-white/10">
+            <ArrowLeft className="mr-2" /> Previous
+          </Button>
+          {currentQuestionIndex === quizData.length - 1 ? (
+            <Button onClick={handleSubmit} className="bg-green-600 hover:bg-green-700 glow-on-hover">
+              <CheckCircle className="mr-2" /> Submit Quiz
+            </Button>
+          ) : (
+            <Button onClick={handleNext} disabled={currentQuestionIndex === quizData.length - 1}>
+              Next <ArrowRight className="ml-2" />
+            </Button>
+          )}
+        </CardFooter>
+      </Card>
+      <StatusPanel
+        totalQuestions={quizData.length}
+        userAnswers={userAnswers}
+        currentQuestionIndex={currentQuestionIndex}
+        onQuestionSelect={setCurrentQuestionIndex}
+      />
+    </div>
+  );
+};
+
+export default QuizSection;
