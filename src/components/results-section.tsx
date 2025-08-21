@@ -1,5 +1,4 @@
-
-import { motion } from 'framer-motion';
+import { motion, useSpring, useTransform } from 'framer-motion';
 import { Award, Repeat, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import type { QuizQuestion } from '@/types/quiz';
 import { cn } from '@/lib/utils';
 import Confetti from './confetti';
+import { useEffect } from 'react';
 
 type ResultsSectionProps = {
   score: number;
@@ -14,6 +14,17 @@ type ResultsSectionProps = {
   onRestart: () => void;
   quizData: QuizQuestion[];
   userAnswers: Record<number, number>;
+};
+
+const AnimatedNumber = ({ value }: { value: number }) => {
+  const spring = useSpring(0, { mass: 0.8, stiffness: 75, damping: 15 });
+  const display = useTransform(spring, (current) => Math.round(current));
+
+  useEffect(() => {
+    spring.set(value);
+  }, [spring, value]);
+
+  return <motion.div>{display}</motion.div>;
 };
 
 const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswers }: ResultsSectionProps) => {
@@ -50,7 +61,9 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
         <CardContent className="space-y-6">
           <div className="flex items-center justify-center space-x-4">
             <div className="p-8 bg-black/30 rounded-lg">
-              <div className="text-6xl font-extrabold text-accent">{score}</div>
+              <div className="text-6xl font-extrabold text-accent">
+                <AnimatedNumber value={score} />
+              </div>
               <div className="text-sm text-slate-400">Correct Answers</div>
             </div>
             <div className="text-5xl font-light text-slate-400">/</div>

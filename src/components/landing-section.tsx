@@ -30,38 +30,56 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
   return (
     <div className="relative w-full max-w-5xl mx-auto p-4 text-center">
       <FloatingEmojis />
-      <div className="flex justify-center items-center mb-6">
+      <motion.div 
+        initial={{ opacity: 0, y: -50 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, type: 'spring' }}
+        className="flex justify-center items-center mb-6"
+      >
         <h1 className="text-5xl md:text-7xl font-extrabold text-white drop-shadow-lg">
           Quiz Master
         </h1>
-        <span
-          className="text-6xl md:text-8xl ml-4 animate-bounce"
-          style={{ animationDuration: '1.5s' }}
+        <motion.div
+          animate={{ rotate: [0, 20, -20, 0], y: [0, -15, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          className="text-6xl md:text-8xl ml-4"
         >
           <Rocket className="w-16 h-16 text-accent" />
-        </span>
-      </div>
-      <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-12">
+        </motion.div>
+      </motion.div>
+      <motion.p 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3, duration: 0.8 }}
+        className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-12"
+      >
         Create, share, and conquer quizzes like never before. Upload your own JSON quiz file and test your knowledge in a flash.
-      </p>
+      </motion.p>
 
       <div className="grid md:grid-cols-3 gap-6 mb-12">
         {features.map((feature, index) => (
-          <Card key={index} className="glassmorphism text-white border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2 group">
-            <CardHeader>
-              <motion.div 
-                className="flex justify-center mb-4"
-                whileHover={{ scale: 1.5, rotate: [0, 15, -15, 0] }}
-                transition={{ duration: 0.5, type: "spring" }}
-              >
-                {feature.icon}
-              </motion.div>
-              <CardTitle>{feature.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-slate-300">{feature.description}</p>
-            </CardContent>
-          </Card>
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 + index * 0.2, duration: 0.5 }}
+          >
+            <Card className="glassmorphism text-white border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2 group glow-on-hover">
+              <CardHeader>
+                <motion.div 
+                  className="flex justify-center mb-4"
+                  whileHover={{ scale: 1.5, rotate: [0, 15, -15, 0] }}
+                  transition={{ duration: 0.5, type: "spring" }}
+                >
+                  {feature.icon}
+                </motion.div>
+                <CardTitle>{feature.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-300">{feature.description}</p>
+              </CardContent>
+            </Card>
+          </motion.div>
         ))}
       </div>
 
