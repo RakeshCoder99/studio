@@ -20,7 +20,7 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body
         className={cn(
-          'font-sans antialiased bg-gradient-to-br from-violet-900 via-blue-900 to-purple-900 animated-gradient',
+          'font-sans antialiased',
           inter.variable
         )}
       >

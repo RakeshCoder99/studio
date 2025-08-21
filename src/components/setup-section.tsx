@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useCallback, ChangeEvent, DragEvent } from 'react';
@@ -17,9 +18,10 @@ import { motion } from 'framer-motion';
 type SetupSectionProps = {
   onStartQuiz: (data: QuizStartData) => void;
   onBack: () => void;
+  onTabChange: (tab: string) => void;
 };
 
-const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
+const SetupSection = ({ onStartQuiz, onBack, onTabChange }: SetupSectionProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [duration, setDuration] = useState(10);
   const [autoSubmit, setAutoSubmit] = useState(true);
@@ -27,8 +29,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   const [quizTopic, setQuizTopic] = useState('');
   const [numQuestions, setNumQuestions] = useState(5);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [activeTab, setActiveTab] = useState("ai");
-
+  
   const { toast } = useToast();
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -131,8 +132,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   };
 
   const tabs = [
-    { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/>, activeClass: "bg-accent" },
-    { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/>, activeClass: "bg-primary" }
+    { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/> },
+    { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/> }
   ]
 
   return (
@@ -148,21 +149,13 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
           <CardDescription className="text-slate-300">Choose how you want to create your quiz.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="ai" className="w-full" onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 bg-black/20 h-auto p-1.5">
+          <Tabs defaultValue="ai" className="w-full" onValueChange={onTabChange}>
+            <TabsList>
                {tabs.map((tab) => (
                  <TabsTrigger 
                     key={tab.id} 
                     value={tab.id}
-                    className="relative data-[state=active]:text-white transition-colors duration-300"
                     >
-                    {activeTab === tab.id && (
-                        <motion.div
-                        layoutId="active-tab-indicator"
-                        className={`absolute inset-0 z-0 rounded-md ${tab.activeClass}`}
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        />
-                    )}
                     <span className="relative z-10 flex items-center">{tab.icon}{tab.label}</span>
                  </TabsTrigger>
                ))}
@@ -216,7 +209,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                             />
                         </div>
                     </div>
-                     <Button onClick={handleStartWithAIGeneration} size="lg" className="w-full glow-on-hover font-bold text-white" disabled={isGenerating}>
+                     <Button onClick={handleStartWithAIGeneration} size="lg" className="w-full glow-on-hover font-bold text-white bg-accent hover:bg-accent/90" disabled={isGenerating}>
                         {isGenerating ? <><Loader2 className="animate-spin mr-2"/>Generating...</> : <><Wand2 className="mr-2"/>Generate Quiz</>}
                     </Button>
                  </div>
@@ -243,14 +236,14 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-                        isDragging ? 'border-accent bg-accent/20' : 'border-gray-500 hover:border-accent'
+                        isDragging ? 'border-primary bg-primary/20' : 'border-gray-500 hover:border-primary'
                     }`}
                     >
                     <input type="file" id="file-upload" className="hidden" accept=".json" onChange={handleFileChange} />
                     <label htmlFor="file-upload" className="cursor-pointer">
                         <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
                         <p className="mt-2 text-sm text-gray-300">
-                        <span className="font-semibold text-accent">Drag & drop</span> your .json file here or click to browse.
+                        <span className="font-semibold text-primary">Drag & drop</span> your .json file here or click to browse.
                         </p>
                         {file && (
                         <div className="mt-4 flex items-center justify-center text-green-400">

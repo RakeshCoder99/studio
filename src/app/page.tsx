@@ -7,6 +7,7 @@ import LandingSection from '@/components/landing-section';
 import SetupSection from '@/components/setup-section';
 import QuizSection from '@/components/quiz-section';
 import ResultsSection from '@/components/results-section';
+import { cn } from '@/lib/utils';
 
 export type QuizStartData = {
   questions: QuizQuestion[];
@@ -24,6 +25,8 @@ export default function Home() {
   const [timerSettings, setTimerSettings] = useState({ duration: 10, autoSubmit: true });
   const [finalScore, setFinalScore] = useState<number>(0);
   const [quizImageUrl, setQuizImageUrl] = useState<string | undefined>(undefined);
+  const [activeTab, setActiveTab] = useState('ai');
+
 
   const handleGetStarted = () => {
     setAppState('setup');
@@ -78,7 +81,7 @@ export default function Home() {
       case 'landing':
         return <LandingSection onStart={handleGetStarted} />;
       case 'setup':
-        return <SetupSection onStartQuiz={handleQuizStart} onBack={handleBackToLanding} />;
+        return <SetupSection onStartQuiz={handleQuizStart} onBack={handleBackToLanding} onTabChange={setActiveTab} />;
       case 'quiz':
         if (!quizData) {
           // Fallback in case of invalid state
@@ -108,7 +111,12 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 sm:p-8">
+    <main className={cn(
+      "flex min-h-screen w-full flex-col items-center justify-center p-4 sm:p-8 transition-colors duration-700",
+      appState === 'setup' && activeTab === 'ai' && 'bg-gradient-to-br from-accent via-blue-900 to-purple-900 animated-gradient-fast',
+      appState === 'setup' && activeTab === 'upload' && 'bg-gradient-to-br from-primary via-indigo-900 to-violet-900 animated-gradient-fast',
+      appState !== 'setup' && 'bg-gradient-to-br from-violet-900 via-blue-900 to-purple-900 animated-gradient',
+      )}>
       {renderSection()}
     </main>
   );

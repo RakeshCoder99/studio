@@ -81,6 +81,11 @@
     animation: gradient-animation 18s ease infinite;
   }
 
+  .animated-gradient-fast {
+    background-size: 300% 300%;
+    animation: gradient-animation 8s ease infinite;
+  }
+
   .glow-on-hover {
     @apply relative z-0;
   }

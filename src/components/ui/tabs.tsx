@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -14,7 +15,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "relative inline-flex h-auto items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
+      "relative items-center justify-center rounded-md text-muted-foreground grid w-full grid-cols-2 bg-black/20 h-auto p-1.5",
       className
     )}
     {...props}
@@ -24,21 +25,28 @@ TabsList.displayName = TabsPrimitive.List.displayName
 
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
-    activeClassName?: string;
-  }
->(({ className, activeClassName, children, ...props }, ref) => {
-    const isActive = props['data-state'] === 'active';
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, children, ...props }, ref) => {
     return (
         <TabsPrimitive.Trigger
             ref={ref}
             className={cn(
-            "relative inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+            "relative inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-white",
             className,
-            isActive ? activeClassName : ""
             )}
             {...props}
         >
+             {props['data-state'] === 'active' && (
+                 <motion.div
+                 layoutId="active-tab-indicator"
+                 className={cn(
+                    "absolute inset-0 z-0 rounded-md",
+                    props.value === 'ai' && 'bg-accent',
+                    props.value === 'upload' && 'bg-primary'
+                 )}
+                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                 />
+             )}
              {children}
         </TabsPrimitive.Trigger>
     )
