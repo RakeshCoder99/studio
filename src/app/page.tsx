@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -81,7 +82,13 @@ export default function Home() {
           />
         );
       case 'results':
-        return <ResultsSection score={finalScore} totalQuestions={quizData?.length || 0} onRestart={handleRestart} />;
+        return <ResultsSection 
+                  score={finalScore} 
+                  totalQuestions={quizData?.length || 0} 
+                  onRestart={handleRestart}
+                  quizData={quizData || []}
+                  userAnswers={userAnswers}
+                />;
       default:
         return <LandingSection onStart={handleGetStarted} />;
     }

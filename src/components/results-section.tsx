@@ -1,15 +1,21 @@
+
 import { motion } from 'framer-motion';
-import { Award, Repeat } from 'lucide-react';
+import { Award, Repeat, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import type { QuizQuestion } from '@/types/quiz';
+import { cn } from '@/lib/utils';
 
 type ResultsSectionProps = {
   score: number;
   totalQuestions: number;
   onRestart: () => void;
+  quizData: QuizQuestion[];
+  userAnswers: Record<number, number>;
 };
 
-const ResultsSection = ({ score, totalQuestions, onRestart }: ResultsSectionProps) => {
+const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswers }: ResultsSectionProps) => {
   const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
 
   const getFeedback = () => {
@@ -59,6 +65,51 @@ const ResultsSection = ({ score, totalQuestions, onRestart }: ResultsSectionProp
           </Button>
         </CardContent>
       </Card>
+
+      <Accordion type="single" collapsible className="w-full mt-6">
+        <AccordionItem value="item-1" className="glassmorphism text-white border-primary/20 rounded-lg px-6">
+          <AccordionTrigger className="text-lg hover:no-underline">Answer Review</AccordionTrigger>
+          <AccordionContent>
+            <div className="space-y-4 text-left">
+              {quizData.map((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.answer;
+
+                return (
+                  <div key={index} className="p-4 bg-black/20 rounded-lg">
+                    <p className="font-bold mb-2">{index + 1}. {question.question}</p>
+                    <ul className="space-y-2">
+                      {question.options.map((option, optionIndex) => {
+                        const isUserAnswer = userAnswer === optionIndex;
+                        const isCorrectAnswer = question.answer === optionIndex;
+
+                        return (
+                          <li key={optionIndex}
+                              className={cn("flex items-center p-2 rounded-md",
+                                isCorrectAnswer && 'bg-green-500/30',
+                                isUserAnswer && !isCorrectAnswer && 'bg-red-500/30',
+                                isUserAnswer && 'font-bold'
+                              )}
+                          >
+                             {isUserAnswer && !isCorrectAnswer && <XCircle className="w-5 h-5 mr-2 text-red-400 flex-shrink-0" />}
+                             {isCorrectAnswer && <CheckCircle className="w-5 h-5 mr-2 text-green-400 flex-shrink-0" />}
+                             {!isUserAnswer && !isCorrectAnswer && <div className="w-5 h-5 mr-2 flex-shrink-0"/>}
+                            {option}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                     {userAnswer === undefined && (
+                        <p className="text-yellow-400 mt-2 font-semibold">You did not answer this question.</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
     </motion.div>
   );
 };
