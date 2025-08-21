@@ -112,7 +112,10 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: 
                 className="space-y-4"
               >
                 {currentQuestion.options.map((option, index) => (
-                  <div key={index} className="flex items-center">
+                  <motion.div 
+                    key={index}
+                    whileTap={{ scale: 0.97 }}
+                  >
                     <RadioGroupItem value={index.toString()} id={`option-${index}`} className="hidden" />
                     <Label
                       htmlFor={`option-${index}`}
@@ -127,7 +130,7 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: 
                        </span>
                       {option}
                     </Label>
-                  </div>
+                  </motion.div>
                 ))}
               </RadioGroup>
             </motion.div>

@@ -2,6 +2,7 @@ import { Rocket, Zap, BarChart3, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import FloatingEmojis from './floating-emojis';
+import { motion } from 'framer-motion';
 
 type LandingSectionProps = {
   onStart: () => void;
@@ -46,9 +47,15 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
 
       <div className="grid md:grid-cols-3 gap-6 mb-12">
         {features.map((feature, index) => (
-          <Card key={index} className="glassmorphism text-white border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2">
+          <Card key={index} className="glassmorphism text-white border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2 group">
             <CardHeader>
-              <div className="flex justify-center mb-4">{feature.icon}</div>
+              <motion.div 
+                className="flex justify-center mb-4"
+                whileHover={{ scale: 1.5, rotate: [0, 15, -15, 0] }}
+                transition={{ duration: 0.5, type: "spring" }}
+              >
+                {feature.icon}
+              </motion.div>
               <CardTitle>{feature.title}</CardTitle>
             </CardHeader>
             <CardContent>

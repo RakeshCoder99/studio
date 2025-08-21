@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { QuizQuestion } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import Confetti from './confetti';
 
 type ResultsSectionProps = {
   score: number;
@@ -31,8 +32,9 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5 }}
-      className="w-full max-w-2xl"
+      className="w-full max-w-2xl relative"
     >
+      {percentage >= 80 && <Confetti />}
       <Card className="glassmorphism text-white border-primary/20 text-center">
         <CardHeader>
           <motion.div
