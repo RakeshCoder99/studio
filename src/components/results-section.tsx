@@ -106,9 +106,15 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
       <Card className="glassmorphism text-white border-primary/20 text-center">
         <CardHeader>
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1, rotate: 360 }}
-            transition={{ delay: 0.2, type: 'spring', stiffness: 150 }}
+            initial={{ scale: 0, rotate: -90 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ 
+                delay: 0.2, 
+                type: 'spring', 
+                stiffness: 150,
+                damping: 10
+            }}
+            whileHover={{ scale: 1.2, rotate: [0, 10, -10, 10, 0] }}
           >
             <Award className="mx-auto h-24 w-24 text-yellow-400" />
           </motion.div>
