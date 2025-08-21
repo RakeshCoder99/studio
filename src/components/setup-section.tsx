@@ -130,8 +130,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   };
 
   const tabs = [
-    { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/> },
-    { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/> }
+    { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/>, className: "data-[state=active]:bg-accent" },
+    { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/>, className: "data-[state=active]:bg-primary" }
   ]
 
   return (
@@ -153,7 +153,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                  <TabsTrigger 
                     key={tab.id} 
                     value={tab.id}
-                    className={tab.id === 'ai' ? 'data-[state=active]:bg-accent' : 'data-[state=active]:bg-primary'}
+                    className={tab.className}
                     >
                     {tab.icon}{tab.label}
                  </TabsTrigger>
