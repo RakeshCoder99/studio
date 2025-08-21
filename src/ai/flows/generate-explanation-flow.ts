@@ -16,9 +16,8 @@ const QuizQuestionSchema = z.object({
   answer: z.number().describe('The 0-based index of the correct option in the options array.'),
 });
 
-const GenerateExplanationInputSchema = QuizQuestionSchema;
 export type GenerateExplanationInput = z.infer<
-  typeof GenerateExplanationInputSchema
+  typeof QuizQuestionSchema
 >;
 
 const GenerateExplanationOutputSchema = z.object({
@@ -38,20 +37,22 @@ export async function generateExplanation(
 
 const prompt = ai.definePrompt({
   name: 'generateExplanationPrompt',
-  input: { schema: GenerateExplanationInputSchema },
+  input: { schema: QuizQuestionSchema },
   output: { schema: GenerateExplanationOutputSchema },
   prompt: `You are a helpful assistant. For the following multiple-choice question, explain why the correct answer is correct.
-  Keep the explanation concise and easy to understand (around 2-3 sentences).
+Keep the explanation concise and easy to understand (around 2-3 sentences).
 
-  Question: {{{question}}}
-  Options: {{{JSONstringify options}}}
-  Correct Answer Index: {{{answer}}}
-  Correct Answer: {{{lookup options answer}}}
+Question: {{{question}}}
+Options: 
+- {{{options.[0]}}}
+- {{{options.[1]}}}
+- {{{options.[2]}}}
+- {{{options.[3]}}}
+Correct Answer: {{{lookup options answer}}}
   
-  Your response must be in the requested JSON format.`,
+Your response must be in the requested JSON format.`,
   template: {
     helpers: {
-      JSONstringify: (obj: any) => JSON.stringify(obj),
       lookup: (arr: any[], index: number) => arr[index],
     },
   },
@@ -60,7 +61,7 @@ const prompt = ai.definePrompt({
 const generateExplanationFlow = ai.defineFlow(
   {
     name: 'generateExplanationFlow',
-    inputSchema: GenerateExplanationInputSchema,
+    inputSchema: QuizQuestionSchema,
     outputSchema: GenerateExplanationOutputSchema,
   },
   async (input) => {
