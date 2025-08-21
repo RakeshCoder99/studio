@@ -1,12 +1,14 @@
 import { motion, useSpring, useTransform } from 'framer-motion';
-import { Award, Repeat, CheckCircle, XCircle } from 'lucide-react';
+import { Award, Repeat, CheckCircle, XCircle, Lightbulb, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { QuizQuestion } from '@/types/quiz';
 import { cn } from '@/lib/utils';
 import Confetti from './confetti';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { generateExplanation } from '@/ai/flows/generate-explanation-flow';
+import { useToast } from '@/hooks/use-toast';
 
 type ResultsSectionProps = {
   score: number;
@@ -26,6 +28,60 @@ const AnimatedNumber = ({ value }: { value: number }) => {
 
   return <motion.div>{display}</motion.div>;
 };
+
+const Explanation = ({ question }: { question: QuizQuestion }) => {
+    const [explanation, setExplanation] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const { toast } = useToast();
+  
+    const handleGetExplanation = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const result = await generateExplanation(question);
+        setExplanation(result.explanation);
+      } catch (err) {
+        console.error('Failed to generate explanation:', err);
+        setError('Could not load explanation.');
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Failed to generate explanation. Please try again.',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    if (explanation) {
+      return (
+         <div className="mt-2 p-3 bg-primary/20 rounded-md border border-primary/30">
+            <p className="text-sm text-slate-200">{explanation}</p>
+         </div>
+      )
+    }
+
+    if (error) {
+        return <p className="mt-2 text-sm text-red-400">{error}</p>
+    }
+  
+    return (
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleGetExplanation}
+        disabled={isLoading}
+        className="mt-3 bg-transparent hover:bg-white/10 text-white"
+      >
+        {isLoading ? (
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Please wait...</>
+        ) : (
+          <><Lightbulb className="mr-2 h-4 w-4" /> Show Explanation</>
+        )}
+      </Button>
+    );
+  };
 
 const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswers }: ResultsSectionProps) => {
   const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
@@ -117,6 +173,7 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
                      {userAnswer === undefined && (
                         <p className="text-yellow-400 mt-2 font-semibold">You did not answer this question.</p>
                     )}
+                    <Explanation question={question} />
                   </div>
                 );
               })}
