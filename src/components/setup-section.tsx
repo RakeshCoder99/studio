@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useCallback, ChangeEvent, DragEvent } from 'react';
-import { UploadCloud, FileJson, Timer, ToggleRight, ArrowLeft } from 'lucide-react';
+import { UploadCloud, FileJson, Timer, ToggleRight, ArrowLeft, Wand2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import type { QuizQuestion } from '@/types/quiz';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { generateQuiz } from '@/ai/flows/generate-quiz-flow';
 
 type SetupSectionProps = {
   onStartQuiz: (data: QuizQuestion[], settings: { duration: number, autoSubmit: boolean }) => void;
@@ -20,6 +22,10 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   const [duration, setDuration] = useState(10);
   const [autoSubmit, setAutoSubmit] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
+  const [quizTopic, setQuizTopic] = useState('');
+  const [numQuestions, setNumQuestions] = useState(5);
+  const [isGenerating, setIsGenerating] = useState(false);
+
   const { toast } = useToast();
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -57,7 +63,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     setIsDragging(false);
   };
 
-  const handleStart = () => {
+  const handleStartWithFileUpload = () => {
     if (!file) {
       toast({
         variant: 'destructive',
@@ -91,6 +97,32 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     reader.readAsText(file);
   };
 
+  const handleStartWithAIGeneration = async () => {
+    if (!quizTopic) {
+      toast({
+        variant: 'destructive',
+        title: 'Topic is empty',
+        description: 'Please enter a topic for the quiz.',
+      });
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const data = await generateQuiz({ topic: quizTopic, numberOfQuestions: numQuestions });
+      onStartQuiz(data.questions, { duration, autoSubmit });
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'AI Generation Failed',
+        description: 'Could not generate the quiz. Please try again.',
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-4xl mx-auto">
       <Card className="glassmorphism text-white border-primary/20">
@@ -101,69 +133,147 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
               <ArrowLeft />
             </Button>
           </CardTitle>
+          <CardDescription className="text-slate-300">Choose how you want to create your quiz.</CardDescription>
         </CardHeader>
-        <CardContent className="grid md:grid-cols-2 gap-8">
-          {/* Left Column: Upload and Settings */}
-          <div className="space-y-6">
-            <div
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-                isDragging ? 'border-accent bg-accent/20' : 'border-gray-500 hover:border-accent'
-              }`}
-            >
-              <input type="file" id="file-upload" className="hidden" accept=".json" onChange={handleFileChange} />
-              <label htmlFor="file-upload" className="cursor-pointer">
-                <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-                <p className="mt-2 text-sm text-gray-300">
-                  <span className="font-semibold text-accent">Drag & drop</span> your .json file here or click to browse.
-                </p>
-                {file && (
-                  <div className="mt-4 flex items-center justify-center text-green-400">
-                    <FileJson className="h-5 w-5 mr-2" />
-                    <span>{file.name}</span>
-                  </div>
-                )}
-              </label>
-            </div>
-            
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold flex items-center"><Timer className="mr-2"/>Timer Settings</h3>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="duration">Quiz Duration (minutes)</Label>
-                <Input
-                  id="duration"
-                  type="number"
-                  value={duration}
-                  onChange={(e) => setDuration(Math.max(1, parseInt(e.target.value, 10)))}
-                  className="w-24 bg-transparent"
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="auto-submit" className="flex items-center">
-                    Auto-submit when time expires
-                </Label>
-                <Switch
-                  id="auto-submit"
-                  checked={autoSubmit}
-                  onCheckedChange={setAutoSubmit}
-                  className="data-[state=checked]:bg-green-500"
-                />
-              </div>
-            </div>
-          </div>
-          
-          {/* Right Column: JSON Format Info */}
-          <div>
-            <Card className="bg-black/30 text-gray-300">
-              <CardHeader>
-                <CardTitle className="text-lg">JSON Quiz Format</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm mb-4">Your JSON file should be an array of question objects:</p>
-                <pre className="bg-black/50 p-4 rounded-md text-xs overflow-x-auto">
-                  <code>
+        <CardContent>
+          <Tabs defaultValue="ai" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 bg-black/20">
+              <TabsTrigger value="ai"><Wand2 className="mr-2"/>Generate with AI</TabsTrigger>
+              <TabsTrigger value="upload"><UploadCloud className="mr-2"/>Upload File</TabsTrigger>
+            </TabsList>
+            <TabsContent value="ai" className="pt-6">
+               <div className="grid md:grid-cols-2 gap-8">
+                 <div className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="topic">Quiz Topic</Label>
+                        <Input 
+                          id="topic" 
+                          placeholder="e.g., Solar System, React.js Hooks" 
+                          value={quizTopic}
+                          onChange={e => setQuizTopic(e.target.value)}
+                          className="bg-transparent"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="num-questions">Number of Questions</Label>
+                        <Input 
+                          id="num-questions" 
+                          type="number"
+                          value={numQuestions}
+                          onChange={e => setNumQuestions(Math.max(1, Math.min(10, parseInt(e.target.value, 10))))}
+                          min={1}
+                          max={10}
+                          className="w-24 bg-transparent"
+                        />
+                    </div>
+                     <div className="space-y-4">
+                        <h3 className="text-lg font-semibold flex items-center"><Timer className="mr-2"/>Timer Settings</h3>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="duration-ai">Quiz Duration (minutes)</Label>
+                            <Input
+                            id="duration-ai"
+                            type="number"
+                            value={duration}
+                            onChange={(e) => setDuration(Math.max(1, parseInt(e.target.value, 10)))}
+                            className="w-24 bg-transparent"
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="auto-submit-ai" className="flex items-center">
+                                Auto-submit when time expires
+                            </Label>
+                            <Switch
+                            id="auto-submit-ai"
+                            checked={autoSubmit}
+                            onCheckedChange={setAutoSubmit}
+                            className="data-[state=checked]:bg-green-500"
+                            />
+                        </div>
+                    </div>
+                     <Button onClick={handleStartWithAIGeneration} size="lg" className="w-full glow-on-hover font-bold text-white" disabled={isGenerating}>
+                        {isGenerating ? <><Loader2 className="animate-spin mr-2"/>Generating...</> : <><Wand2 className="mr-2"/>Generate Quiz</>}
+                    </Button>
+                 </div>
+                 <Card className="bg-black/30 text-gray-300">
+                    <CardHeader><CardTitle className="text-lg">Unleash the Power of AI</CardTitle></CardHeader>
+                    <CardContent>
+                      <p className="text-sm">
+                        No quiz file? No problem! Just provide a topic, and our AI will generate a challenging and engaging quiz for you in seconds.
+                      </p>
+                       <p className="text-sm mt-4">
+                        Perfect for quick study sessions, testing your knowledge on a new subject, or just having some fun!
+                      </p>
+                      <Wand2 className="w-24 h-24 mx-auto mt-8 text-accent opacity-20"/>
+                    </CardContent>
+                 </Card>
+               </div>
+            </TabsContent>
+            <TabsContent value="upload" className="pt-6">
+                <div className="grid md:grid-cols-2 gap-8">
+                {/* Left Column: Upload and Settings */}
+                <div className="space-y-6">
+                    <div
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+                        isDragging ? 'border-accent bg-accent/20' : 'border-gray-500 hover:border-accent'
+                    }`}
+                    >
+                    <input type="file" id="file-upload" className="hidden" accept=".json" onChange={handleFileChange} />
+                    <label htmlFor="file-upload" className="cursor-pointer">
+                        <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
+                        <p className="mt-2 text-sm text-gray-300">
+                        <span className="font-semibold text-accent">Drag & drop</span> your .json file here or click to browse.
+                        </p>
+                        {file && (
+                        <div className="mt-4 flex items-center justify-center text-green-400">
+                            <FileJson className="h-5 w-5 mr-2" />
+                            <span>{file.name}</span>
+                        </div>
+                        )}
+                    </label>
+                    </div>
+                    
+                    <div className="space-y-4">
+                    <h3 className="text-lg font-semibold flex items-center"><Timer className="mr-2"/>Timer Settings</h3>
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="duration">Quiz Duration (minutes)</Label>
+                        <Input
+                        id="duration"
+                        type="number"
+                        value={duration}
+                        onChange={(e) => setDuration(Math.max(1, parseInt(e.target.value, 10)))}
+                        className="w-24 bg-transparent"
+                        />
+                    </div>
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="auto-submit" className="flex items-center">
+                            Auto-submit when time expires
+                        </Label>
+                        <Switch
+                        id="auto-submit"
+                        checked={autoSubmit}
+                        onCheckedChange={setAutoSubmit}
+                        className="data-[state=checked]:bg-green-500"
+                        />
+                    </div>
+                    </div>
+                     <Button onClick={handleStartWithFileUpload} size="lg" className="w-full glow-on-hover font-bold text-white" disabled={!file}>
+                        Start Quiz
+                    </Button>
+                </div>
+                
+                {/* Right Column: JSON Format Info */}
+                <div>
+                    <Card className="bg-black/30 text-gray-300">
+                    <CardHeader>
+                        <CardTitle className="text-lg">JSON Quiz Format</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-sm mb-4">Your JSON file should be an array of question objects:</p>
+                        <pre className="bg-black/50 p-4 rounded-md text-xs overflow-x-auto">
+                        <code>
 {`[
   {
     "question": "What is the capital of France?",
@@ -176,18 +286,16 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     "answer": 1
   }
 ]`}
-                  </code>
-                </pre>
-                 <p className="text-xs text-gray-400 mt-2">Note: `answer` is the 0-based index of the correct option.</p>
-              </CardContent>
-            </Card>
-          </div>
+                        </code>
+                        </pre>
+                        <p className="text-xs text-gray-400 mt-2">Note: `answer` is the 0-based index of the correct option.</p>
+                    </CardContent>
+                    </Card>
+                </div>
+                </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
-        <div className="p-6 flex justify-end">
-            <Button onClick={handleStart} size="lg" className="glow-on-hover font-bold text-white" disabled={!file}>
-                Start Quiz
-            </Button>
-        </div>
       </Card>
     </div>
   );
