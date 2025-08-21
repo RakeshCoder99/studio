@@ -17,10 +17,9 @@ import type { QuizStartData } from '@/app/page';
 type SetupSectionProps = {
   onStartQuiz: (data: QuizStartData) => void;
   onBack: () => void;
-  onTabChange: (tab: string) => void;
 };
 
-const SetupSection = ({ onStartQuiz, onBack, onTabChange }: SetupSectionProps) => {
+const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [duration, setDuration] = useState(10);
   const [autoSubmit, setAutoSubmit] = useState(true);
@@ -148,12 +147,13 @@ const SetupSection = ({ onStartQuiz, onBack, onTabChange }: SetupSectionProps) =
           <CardDescription className="text-slate-300">Choose how you want to create your quiz.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="ai" className="w-full" onValueChange={onTabChange}>
+          <Tabs defaultValue="ai" className="w-full">
             <TabsList>
                {tabs.map((tab) => (
                  <TabsTrigger 
                     key={tab.id} 
                     value={tab.id}
+                    className={tab.id === 'ai' ? 'data-[state=active]:bg-accent' : 'data-[state=active]:bg-primary'}
                     >
                     {tab.icon}{tab.label}
                  </TabsTrigger>

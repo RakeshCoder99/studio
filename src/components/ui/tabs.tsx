@@ -40,8 +40,7 @@ const TabsTrigger = React.forwardRef<
                  layoutId="active-tab-indicator"
                  className={cn(
                     "absolute inset-0 z-0 rounded-md",
-                    props.value === 'ai' && 'bg-accent',
-                    props.value === 'upload' && 'bg-primary'
+                    className
                  )}
                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
                  />
