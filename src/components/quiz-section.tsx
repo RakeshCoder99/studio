@@ -10,15 +10,17 @@ import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import StatusPanel from './status-panel';
+import Image from 'next/image';
 
 type QuizSectionProps = {
   quizData: QuizQuestion[];
   timerSettings: { duration: number; autoSubmit: boolean };
   onQuizFinish: (finalAnswers: Record<number, number>) => void;
   initialAnswers: Record<number, number>;
+  imageUrl?: string;
 };
 
-const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: QuizSectionProps) => {
+const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, imageUrl }: QuizSectionProps) => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>(initialAnswers);
   const [timeLeft, setTimeLeft] = useState(timerSettings.duration * 60);
@@ -82,8 +84,20 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: 
 
   return (
     <div className="w-full max-w-4xl relative">
-      <Card className="glassmorphism text-white border-primary/20 w-full">
-        <CardHeader>
+      <Card className="glassmorphism text-white border-primary/20 w-full overflow-hidden">
+        {imageUrl && (
+            <div className="relative w-full h-48">
+                <Image
+                    src={imageUrl}
+                    alt="Quiz Header"
+                    layout="fill"
+                    objectFit="cover"
+                    className="opacity-50"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+            </div>
+        )}
+        <CardHeader className="pt-6">
           <div className="flex justify-between items-center mb-4">
             <CardTitle>Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
             <div className="text-lg font-semibold bg-black/30 px-4 py-2 rounded-lg">{formatTime(timeLeft)}</div>

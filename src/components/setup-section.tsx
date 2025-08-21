@@ -11,9 +11,10 @@ import { useToast } from '@/hooks/use-toast';
 import type { QuizQuestion } from '@/types/quiz';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { generateQuiz } from '@/ai/flows/generate-quiz-flow';
+import type { QuizStartData } from '@/app/page';
 
 type SetupSectionProps = {
-  onStartQuiz: (data: QuizQuestion[], settings: { duration: number, autoSubmit: boolean }) => void;
+  onStartQuiz: (data: QuizStartData) => void;
   onBack: () => void;
 };
 
@@ -85,7 +86,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
             throw new Error("Invalid JSON structure");
         }
 
-        onStartQuiz(data, { duration, autoSubmit });
+        onStartQuiz({ questions: data, settings: { duration, autoSubmit } });
       } catch (error) {
         toast({
           variant: 'destructive',
@@ -110,7 +111,11 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     setIsGenerating(true);
     try {
       const data = await generateQuiz({ topic: quizTopic, numberOfQuestions: numQuestions });
-      onStartQuiz(data.questions, { duration, autoSubmit });
+      onStartQuiz({ 
+        questions: data.questions, 
+        imageUrl: data.imageUrl,
+        settings: { duration, autoSubmit } 
+      });
     } catch (error) {
       console.error(error);
       toast({

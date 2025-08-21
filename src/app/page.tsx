@@ -8,12 +8,22 @@ import SetupSection from '@/components/setup-section';
 import QuizSection from '@/components/quiz-section';
 import ResultsSection from '@/components/results-section';
 
+export type QuizStartData = {
+  questions: QuizQuestion[];
+  imageUrl?: string;
+  settings: {
+    duration: number;
+    autoSubmit: boolean;
+  };
+}
+
 export default function Home() {
   const [appState, setAppState] = useState<'landing' | 'setup' | 'quiz' | 'results'>('landing');
   const [quizData, setQuizData] = useState<QuizQuestion[] | null>(null);
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
   const [timerSettings, setTimerSettings] = useState({ duration: 10, autoSubmit: true });
   const [finalScore, setFinalScore] = useState<number>(0);
+  const [quizImageUrl, setQuizImageUrl] = useState<string | undefined>(undefined);
 
   const handleGetStarted = () => {
     setAppState('setup');
@@ -24,9 +34,10 @@ export default function Home() {
     resetQuizState();
   };
 
-  const handleQuizStart = (data: QuizQuestion[], settings: { duration: number, autoSubmit: boolean }) => {
-    setQuizData(data);
-    setTimerSettings(settings);
+  const handleQuizStart = (data: QuizStartData) => {
+    setQuizData(data.questions);
+    setTimerSettings(data.settings);
+    setQuizImageUrl(data.imageUrl);
     setUserAnswers({});
     setAppState('quiz');
   };
@@ -54,6 +65,7 @@ export default function Home() {
     setUserAnswers({});
     setTimerSettings({ duration: 10, autoSubmit: true });
     setFinalScore(0);
+    setQuizImageUrl(undefined);
   }
 
   const handleRestart = () => {
@@ -79,6 +91,7 @@ export default function Home() {
             timerSettings={timerSettings}
             onQuizFinish={handleQuizFinish}
             initialAnswers={userAnswers}
+            imageUrl={quizImageUrl}
           />
         );
       case 'results':
