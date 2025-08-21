@@ -12,6 +12,7 @@ import type { QuizQuestion } from '@/types/quiz';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { generateQuiz } from '@/ai/flows/generate-quiz-flow';
 import type { QuizStartData } from '@/app/page';
+import { motion } from 'framer-motion';
 
 type SetupSectionProps = {
   onStartQuiz: (data: QuizStartData) => void;
@@ -26,6 +27,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   const [quizTopic, setQuizTopic] = useState('');
   const [numQuestions, setNumQuestions] = useState(5);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [activeTab, setActiveTab] = useState("ai");
 
   const { toast } = useToast();
 
@@ -128,6 +130,11 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     }
   };
 
+  const tabs = [
+    { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/>, activeClass: "bg-accent text-white" },
+    { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/>, activeClass: "bg-primary text-white" }
+  ]
+
   return (
     <div className="w-full max-w-4xl mx-auto">
       <Card className="glassmorphism text-white border-primary/20">
@@ -141,14 +148,24 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
           <CardDescription className="text-slate-300">Choose how you want to create your quiz.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="ai" className="w-full">
+          <Tabs defaultValue="ai" className="w-full" onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-2 bg-black/20 h-auto p-1.5">
-              <TabsTrigger value="ai" className="data-[state=active]:bg-accent data-[state=active]:text-white transition-all duration-300">
-                <Wand2 className="mr-2"/>Generate with AI
-              </TabsTrigger>
-              <TabsTrigger value="upload" className="data-[state=active]:bg-primary data-[state=active]:text-white transition-all duration-300">
-                <UploadCloud className="mr-2"/>Upload File
-              </TabsTrigger>
+               {tabs.map((tab) => (
+                 <TabsTrigger 
+                    key={tab.id} 
+                    value={tab.id}
+                    className="data-[state=active]:text-white transition-colors duration-300"
+                    >
+                    {tab.icon}{tab.label}
+                    {activeTab === tab.id && (
+                        <motion.div
+                        layoutId="active-tab-indicator"
+                        className={`absolute inset-0 z-0 rounded-md ${tab.activeClass}`}
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                        />
+                    )}
+                 </TabsTrigger>
+               ))}
             </TabsList>
             <TabsContent value="ai" className="pt-6">
                <div className="grid md:grid-cols-2 gap-8">
