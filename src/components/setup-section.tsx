@@ -13,7 +13,6 @@ import type { QuizQuestion } from '@/types/quiz';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { generateQuiz } from '@/ai/flows/generate-quiz-flow';
 import type { QuizStartData } from '@/app/page';
-import { motion } from 'framer-motion';
 
 type SetupSectionProps = {
   onStartQuiz: (data: QuizStartData) => void;
@@ -156,7 +155,7 @@ const SetupSection = ({ onStartQuiz, onBack, onTabChange }: SetupSectionProps) =
                     key={tab.id} 
                     value={tab.id}
                     >
-                    <span className="relative z-10 flex items-center">{tab.icon}{tab.label}</span>
+                    {tab.icon}{tab.label}
                  </TabsTrigger>
                ))}
             </TabsList>

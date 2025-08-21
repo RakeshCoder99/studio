@@ -47,7 +47,7 @@ const TabsTrigger = React.forwardRef<
                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
                  />
              )}
-             {children}
+             <span className="relative z-10 flex items-center">{children}</span>
         </TabsPrimitive.Trigger>
     )
 })
