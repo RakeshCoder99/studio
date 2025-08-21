@@ -60,13 +60,13 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
           <div className="text-center">
             <p className="text-2xl font-bold">You scored <span className="text-accent">{percentage}%</span></p>
           </div>
-          <Button onClick={onRestart} size="lg" className="w-full text-lg py-7 glow-on-hover font-bold bg-red-600 hover:bg-red-700">
+          <Button onClick={onRestart} size="lg" className="w-full text-lg py-7 glow-on-hover font-bold bg-primary hover:bg-primary/90">
             <Repeat className="mr-2" /> Restart Quiz
           </Button>
         </CardContent>
       </Card>
 
-      <Accordion type="single" collapsible className="w-full mt-6">
+      <Accordion type="single" collapsible defaultValue="item-1" className="w-full mt-6">
         <AccordionItem value="item-1" className="glassmorphism text-white border-primary/20 rounded-lg px-6">
           <AccordionTrigger className="text-lg hover:no-underline">Answer Review</AccordionTrigger>
           <AccordionContent>

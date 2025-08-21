@@ -69,7 +69,7 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: 
   const getTimerColor = () => {
     if (timerPercentage < 10) return 'bg-red-600';
     if (timerPercentage < 30) return 'bg-yellow-500';
-    return 'bg-green-500';
+    return 'bg-primary';
   };
 
   const formatTime = (seconds: number) => {
@@ -138,11 +138,11 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: 
             <ArrowLeft className="mr-2" /> Previous
           </Button>
           {currentQuestionIndex === quizData.length - 1 ? (
-            <Button onClick={handleSubmit} className="bg-green-600 hover:bg-green-700 glow-on-hover">
+            <Button onClick={handleSubmit} className="bg-primary hover:bg-primary/90 glow-on-hover">
               <CheckCircle className="mr-2" /> Submit Quiz
             </Button>
           ) : (
-            <Button onClick={handleNext} disabled={currentQuestionIndex === quizData.length - 1}>
+            <Button onClick={handleNext} disabled={userAnswers[currentQuestionIndex] === undefined}>
               Next <ArrowRight className="ml-2" />
             </Button>
           )}
