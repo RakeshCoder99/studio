@@ -131,8 +131,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   };
 
   const tabs = [
-    { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/>, activeClass: "bg-accent text-white" },
-    { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/>, activeClass: "bg-primary text-white" }
+    { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/>, activeClass: "bg-accent" },
+    { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/>, activeClass: "bg-primary" }
   ]
 
   return (
@@ -154,9 +154,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                  <TabsTrigger 
                     key={tab.id} 
                     value={tab.id}
-                    className="data-[state=active]:text-white transition-colors duration-300"
+                    className="relative data-[state=active]:text-white transition-colors duration-300"
                     >
-                    {tab.icon}{tab.label}
                     {activeTab === tab.id && (
                         <motion.div
                         layoutId="active-tab-indicator"
@@ -164,6 +163,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
                         />
                     )}
+                    <span className="relative z-10 flex items-center">{tab.icon}{tab.label}</span>
                  </TabsTrigger>
                ))}
             </TabsList>
