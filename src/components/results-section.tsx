@@ -36,6 +36,7 @@ const Explanation = ({ question }: { question: QuizQuestion }) => {
     const { toast } = useToast();
   
     const handleGetExplanation = async () => {
+      if (isLoading) return;
       setIsLoading(true);
       setError(null);
       try {
