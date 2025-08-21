@@ -142,9 +142,13 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="ai" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 bg-black/20">
-              <TabsTrigger value="ai"><Wand2 className="mr-2"/>Generate with AI</TabsTrigger>
-              <TabsTrigger value="upload"><UploadCloud className="mr-2"/>Upload File</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 bg-black/20 h-auto p-1.5">
+              <TabsTrigger value="ai" className="data-[state=active]:bg-accent data-[state=active]:text-white transition-all duration-300">
+                <Wand2 className="mr-2"/>Generate with AI
+              </TabsTrigger>
+              <TabsTrigger value="upload" className="data-[state=active]:bg-primary data-[state=active]:text-white transition-all duration-300">
+                <UploadCloud className="mr-2"/>Upload File
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="ai" className="pt-6">
                <div className="grid md:grid-cols-2 gap-8">
