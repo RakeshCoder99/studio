@@ -83,94 +83,98 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
   const currentQuestion = quizData[currentQuestionIndex];
 
   return (
-    <div className="w-full max-w-4xl relative">
-      <Card className="glassmorphism text-white border-primary/20 w-full overflow-hidden">
-        {imageUrl && (
-            <div className="relative w-full h-48">
-                <Image
-                    src={imageUrl}
-                    alt="Quiz Header"
-                    layout="fill"
-                    objectFit="cover"
-                    className="opacity-50"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
-            </div>
-        )}
-        <CardHeader className="pt-6">
-          <div className="flex justify-between items-center mb-4">
-            <CardTitle>Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
-            <div className="text-lg font-semibold bg-black/30 px-4 py-2 rounded-lg">{formatTime(timeLeft)}</div>
-          </div>
-          <Progress value={progress} className="w-full [&>div]:bg-accent" />
-          <div className="h-1.5 w-full bg-black/20 rounded-full mt-2">
-            <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${getTimerColor()}`}
-              style={{ width: `${timerPercentage}%` }}
-            />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentQuestionIndex}
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              transition={{ duration: 0.3 }}
-            >
-              <CardDescription className="text-xl md:text-2xl text-white mb-6">{currentQuestion.question}</CardDescription>
-              <RadioGroup
-                value={userAnswers[currentQuestionIndex]?.toString()}
-                onValueChange={handleAnswerSelect}
-                className="space-y-4"
-              >
-                {currentQuestion.options.map((option, index) => (
-                  <motion.div 
-                    key={index}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    <RadioGroupItem value={index.toString()} id={`option-${index}`} className="hidden" />
-                    <Label
-                      htmlFor={`option-${index}`}
-                      className={`flex items-center p-4 rounded-lg cursor-pointer transition-all w-full border-2 ${
-                        userAnswers[currentQuestionIndex] === index
-                          ? 'border-accent bg-accent/20'
-                          : 'border-transparent bg-black/20 hover:bg-black/40'
-                      }`}
-                    >
-                       <span className={`w-6 h-6 rounded-full border-2 mr-4 flex-shrink-0 ${userAnswers[currentQuestionIndex] === index ? 'border-accent' : 'border-gray-500'}`}>
-                           {userAnswers[currentQuestionIndex] === index && <motion.div initial={{scale:0}} animate={{scale:1}} className="w-full h-full rounded-full bg-accent" />}
-                       </span>
-                      {option}
-                    </Label>
-                  </motion.div>
-                ))}
-              </RadioGroup>
-            </motion.div>
-          </AnimatePresence>
-        </CardContent>
-        <CardFooter className="flex justify-between">
-          <Button onClick={handlePrev} disabled={currentQuestionIndex === 0} variant="outline" className="bg-transparent hover:bg-white/10">
-            <ArrowLeft className="mr-2" /> Previous
-          </Button>
-          {currentQuestionIndex === quizData.length - 1 ? (
-            <Button onClick={handleSubmit} className="bg-primary hover:bg-primary/90 glow-on-hover">
-              <CheckCircle className="mr-2" /> Submit Quiz
-            </Button>
-          ) : (
-            <Button onClick={handleNext}>
-              Next <ArrowRight className="ml-2" />
-            </Button>
+    <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      <div className="lg:col-span-3">
+        <Card className="glassmorphism text-white border-primary/20 w-full overflow-hidden">
+          {imageUrl && (
+              <div className="relative w-full h-48">
+                  <Image
+                      src={imageUrl}
+                      alt="Quiz Header"
+                      layout="fill"
+                      objectFit="cover"
+                      className="opacity-50"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+              </div>
           )}
-        </CardFooter>
-      </Card>
-      <StatusPanel
-        totalQuestions={quizData.length}
-        userAnswers={userAnswers}
-        currentQuestionIndex={currentQuestionIndex}
-        onQuestionSelect={setCurrentQuestionIndex}
-      />
+          <CardHeader className="pt-6">
+            <div className="flex justify-between items-center mb-4">
+              <CardTitle>Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
+              <div className="text-lg font-semibold bg-black/30 px-4 py-2 rounded-lg">{formatTime(timeLeft)}</div>
+            </div>
+            <Progress value={progress} className="w-full [&>div]:bg-accent" />
+            <div className="h-1.5 w-full bg-black/20 rounded-full mt-2">
+              <div
+                className={`h-1.5 rounded-full transition-all duration-500 ${getTimerColor()}`}
+                style={{ width: `${timerPercentage}%` }}
+              />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentQuestionIndex}
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.3 }}
+              >
+                <CardDescription className="text-xl md:text-2xl text-white mb-6">{currentQuestion.question}</CardDescription>
+                <RadioGroup
+                  value={userAnswers[currentQuestionIndex]?.toString()}
+                  onValueChange={handleAnswerSelect}
+                  className="space-y-4"
+                >
+                  {currentQuestion.options.map((option, index) => (
+                    <motion.div 
+                      key={index}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <RadioGroupItem value={index.toString()} id={`option-${index}`} className="hidden" />
+                      <Label
+                        htmlFor={`option-${index}`}
+                        className={`flex items-center p-4 rounded-lg cursor-pointer transition-all w-full border-2 ${
+                          userAnswers[currentQuestionIndex] === index
+                            ? 'border-accent bg-accent/20'
+                            : 'border-transparent bg-black/20 hover:bg-black/40'
+                        }`}
+                      >
+                         <span className={`w-6 h-6 rounded-full border-2 mr-4 flex-shrink-0 ${userAnswers[currentQuestionIndex] === index ? 'border-accent' : 'border-gray-500'}`}>
+                             {userAnswers[currentQuestionIndex] === index && <motion.div initial={{scale:0}} animate={{scale:1}} className="w-full h-full rounded-full bg-accent" />}
+                         </span>
+                        {option}
+                      </Label>
+                    </motion.div>
+                  ))}
+                </RadioGroup>
+              </motion.div>
+            </AnimatePresence>
+          </CardContent>
+          <CardFooter className="flex justify-between">
+            <Button onClick={handlePrev} disabled={currentQuestionIndex === 0} variant="outline" className="bg-transparent hover:bg-white/10">
+              <ArrowLeft className="mr-2" /> Previous
+            </Button>
+            {currentQuestionIndex === quizData.length - 1 ? (
+              <Button onClick={handleSubmit} className="bg-primary hover:bg-primary/90 glow-on-hover">
+                <CheckCircle className="mr-2" /> Submit Quiz
+              </Button>
+            ) : (
+              <Button onClick={handleNext}>
+                Next <ArrowRight className="ml-2" />
+              </Button>
+            )}
+          </CardFooter>
+        </Card>
+      </div>
+       <div className="lg:col-span-1">
+          <StatusPanel
+            totalQuestions={quizData.length}
+            userAnswers={userAnswers}
+            currentQuestionIndex={currentQuestionIndex}
+            onQuestionSelect={setCurrentQuestionIndex}
+          />
+       </div>
     </div>
   );
 };
