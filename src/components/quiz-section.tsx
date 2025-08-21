@@ -142,7 +142,7 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers }: 
               <CheckCircle className="mr-2" /> Submit Quiz
             </Button>
           ) : (
-            <Button onClick={handleNext} disabled={userAnswers[currentQuestionIndex] === undefined}>
+            <Button onClick={handleNext}>
               Next <ArrowRight className="ml-2" />
             </Button>
           )}
