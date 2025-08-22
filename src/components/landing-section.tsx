@@ -36,7 +36,7 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
         transition={{ duration: 0.7, type: 'spring' }}
         className="flex justify-center items-center mb-6"
       >
-        <h1 className="text-5xl md:text-7xl font-extrabold text-white drop-shadow-lg">
+        <h1 className="text-5xl md:text-7xl font-extrabold text-white drop-shadow-2xl [text-shadow:0_4px_8px_rgba(0,0,0,0.4)]">
           Quiz Master
         </h1>
         <motion.div
