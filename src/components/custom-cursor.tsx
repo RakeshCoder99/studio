@@ -77,6 +77,10 @@ const CustomCursor = () => {
             x: mousePosition.x - 16,
             y: mousePosition.y - 16,
         }}
+        animate={{
+            opacity: cursorVariant === 'hover' ? 0 : 1,
+            scale: cursorVariant === 'hover' ? 1.5 : 1
+        }}
         transition={{ type: 'spring', stiffness: 100, damping: 20 }}
       />
     </>
