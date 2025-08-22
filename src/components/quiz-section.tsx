@@ -1,8 +1,9 @@
+
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, CheckCircle, Flag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, Flag, Loader2, Volume2 } from 'lucide-react';
 import type { QuizQuestion } from '@/types/quiz';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +12,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import StatusPanel from './status-panel';
 import Image from 'next/image';
+import { generateAudio } from '@/ai/flows/generate-audio-flow';
+import { useToast } from '@/hooks/use-toast';
 
 type QuizSectionProps = {
   quizData: QuizQuestion[];
@@ -19,6 +22,51 @@ type QuizSectionProps = {
   initialAnswers: Record<number, number>;
   imageUrl?: string;
 };
+
+const AudioPlayer = ({ text }: { text: string }) => {
+    const [audioUrl, setAudioUrl] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const audioRef = useRef<HTMLAudioElement>(null);
+    const { toast } = useToast();
+  
+    const handlePlayAudio = async () => {
+      if (audioUrl) {
+        audioRef.current?.play();
+        return;
+      }
+      if (isLoading) return;
+  
+      setIsLoading(true);
+      try {
+        const result = await generateAudio(text);
+        setAudioUrl(result.audioUrl);
+      } catch (err) {
+        console.error('Failed to generate audio:', err);
+        toast({
+          variant: 'destructive',
+          title: 'Audio Error',
+          description: 'Could not generate audio for this question.',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    useEffect(() => {
+      if (audioUrl && audioRef.current) {
+        audioRef.current.play();
+      }
+    }, [audioUrl]);
+  
+    return (
+      <div>
+        <Button onClick={handlePlayAudio} variant="ghost" size="icon" disabled={isLoading} className="text-white hover:text-accent">
+          {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Volume2 className="w-5 h-5" />}
+        </Button>
+        {audioUrl && <audio ref={audioRef} src={audioUrl} className="hidden" />}
+      </div>
+    );
+  };
 
 const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, imageUrl }: QuizSectionProps) => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -120,7 +168,10 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
                 exit={{ opacity: 0, x: -50 }}
                 transition={{ duration: 0.3 }}
               >
-                <CardDescription className="text-xl md:text-2xl text-white mb-6">{currentQuestion.question}</CardDescription>
+                <div className="flex items-start gap-4 mb-6">
+                  <CardDescription className="text-xl md:text-2xl text-white flex-grow">{currentQuestion.question}</CardDescription>
+                  <AudioPlayer text={currentQuestion.question} />
+                </div>
                 <RadioGroup
                   value={userAnswers[currentQuestionIndex]?.toString()}
                   onValueChange={handleAnswerSelect}
