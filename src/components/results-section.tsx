@@ -9,6 +9,7 @@ import Confetti from './confetti';
 import { useEffect, useState } from 'react';
 import { generateExplanation } from '@/ai/flows/generate-explanation-flow';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from './ui/scroll-area';
 
 type ResultsSectionProps = {
   score: number;
@@ -148,43 +149,45 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
         <AccordionItem value="item-1" className="glassmorphism text-white border-primary/20 rounded-lg px-6">
           <AccordionTrigger className="text-lg hover:no-underline">Answer Review</AccordionTrigger>
           <AccordionContent>
-            <div className="space-y-4 text-left">
-              {quizData.map((question, index) => {
-                const userAnswer = userAnswers[index];
-                const isCorrect = userAnswer === question.answer;
+            <ScrollArea className="h-72 custom-scrollbar pr-4">
+              <div className="space-y-4 text-left">
+                {quizData.map((question, index) => {
+                  const userAnswer = userAnswers[index];
+                  const isCorrect = userAnswer === question.answer;
 
-                return (
-                  <div key={index} className="p-4 bg-black/20 rounded-lg">
-                    <p className="font-bold mb-2">{index + 1}. {question.question}</p>
-                    <ul className="space-y-2">
-                      {question.options.map((option, optionIndex) => {
-                        const isUserAnswer = userAnswer === optionIndex;
-                        const isCorrectAnswer = question.answer === optionIndex;
+                  return (
+                    <div key={index} className="p-4 bg-black/20 rounded-lg">
+                      <p className="font-bold mb-2">{index + 1}. {question.question}</p>
+                      <ul className="space-y-2">
+                        {question.options.map((option, optionIndex) => {
+                          const isUserAnswer = userAnswer === optionIndex;
+                          const isCorrectAnswer = question.answer === optionIndex;
 
-                        return (
-                          <li key={optionIndex}
-                              className={cn("flex items-center p-2 rounded-md",
-                                isCorrectAnswer && 'bg-green-500/30',
-                                isUserAnswer && !isCorrectAnswer && 'bg-red-500/30',
-                                isUserAnswer && 'font-bold'
-                              )}
-                          >
-                             {isUserAnswer && !isCorrectAnswer && <XCircle className="w-5 h-5 mr-2 text-red-400 flex-shrink-0" />}
-                             {isCorrectAnswer && <CheckCircle className="w-5 h-5 mr-2 text-green-400 flex-shrink-0" />}
-                             {!isUserAnswer && !isCorrectAnswer && <div className="w-5 h-5 mr-2 flex-shrink-0"/>}
-                            {option}
-                          </li>
-                        )
-                      })}
-                    </ul>
-                     {userAnswer === undefined && (
-                        <p className="text-yellow-400 mt-2 font-semibold">You did not answer this question.</p>
-                    )}
-                    <Explanation question={question} />
-                  </div>
-                );
-              })}
-            </div>
+                          return (
+                            <li key={optionIndex}
+                                className={cn("flex items-center p-2 rounded-md",
+                                  isCorrectAnswer && 'bg-green-500/30',
+                                  isUserAnswer && !isCorrectAnswer && 'bg-red-500/30',
+                                  isUserAnswer && 'font-bold'
+                                )}
+                            >
+                              {isUserAnswer && !isCorrectAnswer && <XCircle className="w-5 h-5 mr-2 text-red-400 flex-shrink-0" />}
+                              {isCorrectAnswer && <CheckCircle className="w-5 h-5 mr-2 text-green-400 flex-shrink-0" />}
+                              {!isUserAnswer && !isCorrectAnswer && <div className="w-5 h-5 mr-2 flex-shrink-0"/>}
+                              {option}
+                            </li>
+                          )
+                        })}
+                      </ul>
+                      {userAnswer === undefined && (
+                          <p className="text-yellow-400 mt-2 font-semibold">You did not answer this question.</p>
+                      )}
+                      <Explanation question={question} />
+                    </div>
+                  );
+                })}
+              </div>
+            </ScrollArea>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
