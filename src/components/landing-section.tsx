@@ -63,8 +63,9 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 + index * 0.2, duration: 0.5 }}
+            className="flex"
           >
-            <Card className="glassmorphism text-white border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2 group glow-on-hover">
+            <Card className="flex flex-col w-full glassmorphism text-white border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2 group glow-on-hover">
               <CardHeader>
                 <motion.div 
                   className="flex justify-center mb-4"
