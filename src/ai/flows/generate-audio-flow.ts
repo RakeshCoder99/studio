@@ -11,10 +11,9 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import wav from 'wav';
 
-export const GenerateAudioInputSchema = z.string();
-export type GenerateAudioInput = z.infer<typeof GenerateAudioInputSchema>;
+export type GenerateAudioInput = string;
 
-export const GenerateAudioOutputSchema = z.object({
+const GenerateAudioOutputSchema = z.object({
     audioUrl: z.string().describe('The data URI of the generated audio.'),
 });
 export type GenerateAudioOutput = z.infer<typeof GenerateAudioOutputSchema>;
@@ -55,7 +54,7 @@ async function toWav(
 const generateAudioFlow = ai.defineFlow(
     {
       name: 'generateAudioFlow',
-      inputSchema: GenerateAudioInputSchema,
+      inputSchema: z.string(),
       outputSchema: GenerateAudioOutputSchema,
     },
     async (query) => {
