@@ -4,3 +4,4 @@ import './flows/generate-quiz-flow';
 import './flows/generate-explanation-flow';
 import './flows/generate-image-flow';
 import './flows/generate-audio-flow';
+import './flows/generate-hint-flow';

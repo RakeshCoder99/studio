@@ -3,16 +3,18 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, CheckCircle, Flag, Loader2, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, Lightbulb, Loader2, Volume2 } from 'lucide-react';
 import type { QuizQuestion } from '@/types/quiz';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import StatusPanel from './status-panel';
 import Image from 'next/image';
 import { generateAudio } from '@/ai/flows/generate-audio-flow';
+import { generateHint } from '@/ai/flows/generate-hint-flow';
 import { useToast } from '@/hooks/use-toast';
 
 type QuizSectionProps = {
@@ -67,6 +69,54 @@ const AudioPlayer = ({ text }: { text: string }) => {
       </div>
     );
   };
+
+const HintViewer = ({ question }: { question: QuizQuestion }) => {
+  const [hint, setHint] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showHintDialog, setShowHintDialog] = useState(false);
+  const { toast } = useToast();
+
+  const handleGetHint = async () => {
+    if (isLoading) return;
+    setIsLoading(true);
+
+    try {
+      const result = await generateHint(question);
+      setHint(result.hint);
+      setShowHintDialog(true);
+    } catch (error) {
+      console.error('Failed to generate hint:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Hint Error',
+        description: 'Could not generate a hint for this question.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <>
+      <Button onClick={handleGetHint} variant="ghost" size="icon" disabled={isLoading} className="text-white hover:text-accent">
+        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Lightbulb className="w-5 h-5" />}
+      </Button>
+      <AlertDialog open={showHintDialog} onOpenChange={setShowHintDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center"><Lightbulb className="mr-2 text-yellow-400"/> Here's a Hint!</AlertDialogTitle>
+            <AlertDialogDescription className="text-lg text-slate-300 pt-4">
+              {hint}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>Got it, thanks!</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  )
+}
 
 const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, imageUrl }: QuizSectionProps) => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -170,7 +220,10 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
               >
                 <div className="flex items-start gap-4 mb-6">
                   <CardDescription className="text-xl md:text-2xl text-white flex-grow">{currentQuestion.question}</CardDescription>
-                  <AudioPlayer text={currentQuestion.question} />
+                  <div className="flex items-center">
+                    <HintViewer question={currentQuestion} />
+                    <AudioPlayer text={currentQuestion.question} />
+                  </div>
                 </div>
                 <RadioGroup
                   value={userAnswers[currentQuestionIndex]?.toString()}
