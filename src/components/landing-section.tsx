@@ -27,21 +27,44 @@ const features = [
 ];
 
 const LandingSection = ({ onStart }: LandingSectionProps) => {
+  const titleContainerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.3,
+      },
+    },
+  };
+
+  const titleWordVariants = {
+    hidden: { opacity: 0, y: -30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: 'spring',
+        stiffness: 100,
+      },
+    },
+  };
+
   return (
     <div className="relative w-full max-w-5xl mx-auto p-4 text-center">
       <FloatingEmojis />
-      <motion.div 
-        initial={{ opacity: 0, y: -50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, type: 'spring' }}
+      <motion.div
+        variants={titleContainerVariants}
+        initial="hidden"
+        animate="visible"
         className="flex justify-center items-center mb-6"
       >
         <h1 className="text-5xl md:text-7xl font-extrabold text-white drop-shadow-2xl [text-shadow:0_4px_8px_rgba(0,0,0,0.4)]">
-          Quiz Master
+          <motion.span variants={titleWordVariants} className="inline-block">Quiz</motion.span>{' '}
+          <motion.span variants={titleWordVariants} className="inline-block">Master</motion.span>
         </h1>
         <motion.div
-          animate={{ rotate: [0, 20, -20, 0], y: [0, -15, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          animate={{ y: [0, -15, 0], rotate: [0, 5, -5, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           className="text-6xl md:text-8xl ml-4"
         >
           <Rocket className="w-16 h-16 text-accent" />
@@ -50,7 +73,7 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
       <motion.p 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.3, duration: 0.8 }}
+        transition={{ delay: 0.8, duration: 0.8 }}
         className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-12"
       >
         Create, share, and conquer quizzes like never before. Upload your own JSON quiz file and test your knowledge in a flash.
@@ -62,7 +85,7 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
             key={index}
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 + index * 0.2, duration: 0.5 }}
+            transition={{ delay: 1 + index * 0.2, duration: 0.5 }}
             className="flex"
           >
             <Card className="flex flex-col w-full glassmorphism text-white border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2 group glow-on-hover">
@@ -70,7 +93,7 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
                 <motion.div 
                   className="flex justify-center mb-4"
                   whileHover={{ scale: 1.5, rotate: [0, 15, -15, 0] }}
-                  transition={{ duration: 0.5, type: "spring" }}
+                  transition={{ duration: 0.5, type: "spring", stiffness: 200 }}
                 >
                   {feature.icon}
                 </motion.div>
