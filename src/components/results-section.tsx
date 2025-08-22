@@ -105,7 +105,7 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
     >
       {percentage >= 80 && <Confetti />}
       <Card className="glassmorphism text-white border-primary/20 text-center">
-        <CardHeader>
+        <CardHeader className="p-4 md:p-6">
           <motion.div
             initial={{ scale: 0, rotate: -90 }}
             animate={{ scale: 1, rotate: 0 }}
@@ -119,35 +119,35 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
           >
             <Award className="mx-auto h-16 w-16 md:h-24 md:w-24 text-yellow-400" />
           </motion.div>
-          <CardTitle className="text-3xl md:text-4xl font-bold mt-4">Quiz Complete!</CardTitle>
-          <CardDescription className="text-slate-300 text-base md:text-lg">{getFeedback()}</CardDescription>
+          <CardTitle className="text-2xl md:text-4xl font-bold mt-4">Quiz Complete!</CardTitle>
+          <CardDescription className="text-slate-300 text-sm md:text-lg">{getFeedback()}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 p-4 md:p-6">
           <div className="flex flex-col sm:flex-row items-center justify-center sm:space-x-4 space-y-4 sm:space-y-0">
-            <div className="p-4 sm:p-8 bg-black/30 rounded-lg w-full sm:w-auto">
+            <div className="p-4 sm:p-6 bg-black/30 rounded-lg w-full sm:w-auto">
               <div className="text-4xl sm:text-6xl font-extrabold text-accent">
                 <AnimatedNumber value={score} />
               </div>
               <div className="text-xs sm:text-sm text-slate-400">Correct Answers</div>
             </div>
             <div className="text-3xl sm:text-5xl font-light text-slate-400 hidden sm:block">/</div>
-            <div className="p-4 sm:p-8 bg-black/30 rounded-lg w-full sm:w-auto">
+            <div className="p-4 sm:p-6 bg-black/30 rounded-lg w-full sm:w-auto">
               <div className="text-4xl sm:text-6xl font-extrabold">{totalQuestions}</div>
               <div className="text-xs sm:text-sm text-slate-400">Total Questions</div>
             </div>
           </div>
           <div className="text-center">
-            <p className="text-xl md:text-2xl font-bold">You scored <span className="text-accent">{percentage}%</span></p>
+            <p className="text-lg md:text-2xl font-bold">You scored <span className="text-accent">{percentage}%</span></p>
           </div>
-          <Button onClick={onRestart} size="lg" className="w-full text-lg py-7 glow-on-hover font-bold bg-primary hover:bg-primary/90">
+          <Button onClick={onRestart} size="lg" className="w-full text-base md:text-lg py-6 md:py-7 glow-on-hover font-bold bg-primary hover:bg-primary/90">
             <Repeat className="mr-2" /> Restart Quiz
           </Button>
         </CardContent>
       </Card>
 
       <Accordion type="single" collapsible defaultValue="item-1" className="w-full mt-6">
-        <AccordionItem value="item-1" className="glassmorphism text-white border-primary/20 rounded-lg px-6">
-          <AccordionTrigger className="text-lg hover:no-underline">Answer Review</AccordionTrigger>
+        <AccordionItem value="item-1" className="glassmorphism text-white border-primary/20 rounded-lg px-4 md:px-6">
+          <AccordionTrigger className="text-base md:text-lg hover:no-underline">Answer Review</AccordionTrigger>
           <AccordionContent>
             <ScrollArea className="h-72 pr-4">
               <div className="space-y-4 text-left">
@@ -157,8 +157,8 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
 
                   return (
                     <div key={index} className="p-4 bg-black/20 rounded-lg">
-                      <p className="font-bold mb-2">{index + 1}. {question.question}</p>
-                      <ul className="space-y-2">
+                      <p className="font-bold mb-2 text-sm md:text-base">{index + 1}. {question.question}</p>
+                      <ul className="space-y-2 text-sm md:text-base">
                         {question.options.map((option, optionIndex) => {
                           const isUserAnswer = userAnswer === optionIndex;
                           const isCorrectAnswer = question.answer === optionIndex;
@@ -180,7 +180,7 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
                         })}
                       </ul>
                       {userAnswer === undefined && (
-                          <p className="text-yellow-400 mt-2 font-semibold">You did not answer this question.</p>
+                          <p className="text-yellow-400 mt-2 font-semibold text-sm md:text-base">You did not answer this question.</p>
                       )}
                       <Explanation question={question} />
                     </div>

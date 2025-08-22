@@ -181,11 +181,11 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
   const currentQuestion = quizData[currentQuestionIndex];
 
   return (
-    <div className="w-full grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-      <div className="lg:col-span-3 lg:order-2">
+    <div className="w-full flex flex-col-reverse lg:grid lg:grid-cols-4 gap-8 items-start">
+      <div className="lg:col-span-3 w-full">
         <Card className="glassmorphism text-white border-primary/20 w-full overflow-hidden">
           {imageUrl && (
-              <div className="relative w-full h-48">
+              <div className="relative w-full h-32 md:h-48">
                   <Image
                       src={imageUrl}
                       alt="Quiz Header"
@@ -197,9 +197,9 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
               </div>
           )}
           <CardHeader className="pt-6">
-            <div className="flex justify-between items-center mb-4">
-              <CardTitle className="text-2xl md:text-3xl">Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
-              <div className="text-lg font-semibold bg-black/30 px-4 py-2 rounded-lg">{formatTime(timeLeft)}</div>
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
+              <CardTitle className="text-xl md:text-3xl">Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
+              <div className="text-base md:text-lg font-semibold bg-black/30 px-4 py-2 rounded-lg self-start sm:self-center">{formatTime(timeLeft)}</div>
             </div>
             <Progress value={progress} className="w-full [&>div]:bg-accent" />
             <div className="h-1.5 w-full bg-black/20 rounded-full mt-2">
@@ -218,8 +218,8 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
                 exit={{ opacity: 0, x: -50 }}
                 transition={{ duration: 0.3 }}
               >
-                <div className="flex items-start gap-4 mb-6">
-                  <CardDescription className="text-xl md:text-2xl text-white flex-grow">{currentQuestion.question}</CardDescription>
+                <div className="flex items-start gap-2 md:gap-4 mb-6">
+                  <CardDescription className="text-lg md:text-2xl text-white flex-grow">{currentQuestion.question}</CardDescription>
                   <div className="flex items-center">
                     <HintViewer question={currentQuestion} />
                     <AudioPlayer text={currentQuestion.question} />
@@ -228,7 +228,7 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
                 <RadioGroup
                   value={userAnswers[currentQuestionIndex]?.toString()}
                   onValueChange={handleAnswerSelect}
-                  className="space-y-4"
+                  className="space-y-3 md:space-y-4"
                 >
                   {currentQuestion.options.map((option, index) => (
                     <motion.div 
@@ -238,13 +238,13 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
                       <RadioGroupItem value={index.toString()} id={`option-${index}`} className="hidden" />
                       <Label
                         htmlFor={`option-${index}`}
-                        className={`flex items-center p-4 rounded-lg cursor-pointer transition-all w-full border-2 ${
+                        className={`flex items-center p-3 md:p-4 rounded-lg cursor-pointer transition-all w-full border-2 text-sm md:text-base ${
                           userAnswers[currentQuestionIndex] === index
                             ? 'border-accent bg-accent/20'
                             : 'border-transparent bg-black/20 hover:bg-black/40'
                         }`}
                       >
-                         <span className={`w-6 h-6 rounded-full border-2 mr-4 flex-shrink-0 ${userAnswers[currentQuestionIndex] === index ? 'border-accent' : 'border-gray-500'}`}>
+                         <span className={`w-5 h-5 md:w-6 md:h-6 rounded-full border-2 mr-4 flex-shrink-0 ${userAnswers[currentQuestionIndex] === index ? 'border-accent' : 'border-gray-500'}`}>
                              {userAnswers[currentQuestionIndex] === index && <motion.div initial={{scale:0}} animate={{scale:1}} className="w-full h-full rounded-full bg-accent" />}
                          </span>
                         {option}
@@ -257,21 +257,21 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
           </CardContent>
           <CardFooter className="flex justify-between">
             <Button onClick={handlePrev} disabled={currentQuestionIndex === 0} variant="outline" className="bg-transparent hover:bg-white/10">
-              <ArrowLeft className="mr-2" /> Previous
+              <ArrowLeft className="mr-2 h-4 w-4" /> Previous
             </Button>
             {currentQuestionIndex === quizData.length - 1 ? (
               <Button onClick={handleSubmit} className="bg-primary hover:bg-primary/90 glow-on-hover">
-                <CheckCircle className="mr-2" /> Submit Quiz
+                <CheckCircle className="mr-2 h-4 w-4" /> Submit Quiz
               </Button>
             ) : (
               <Button onClick={handleNext}>
-                Next <ArrowRight className="ml-2" />
+                Next <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             )}
           </CardFooter>
         </Card>
       </div>
-       <div className="lg:col-span-1 lg:order-1">
+       <div className="lg:col-span-1 w-full">
           <StatusPanel
             totalQuestions={quizData.length}
             userAnswers={userAnswers}

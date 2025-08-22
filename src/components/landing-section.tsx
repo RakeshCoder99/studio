@@ -65,16 +65,16 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
         <motion.div
           animate={{ y: [0, -15, 0], rotate: [0, 5, -5, 0] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="text-6xl md:text-8xl ml-4"
+          className="text-6xl md:text-8xl ml-2 md:ml-4"
         >
-          <Rocket className="w-16 h-16 text-accent" />
+          <Rocket className="w-12 h-12 md:w-16 md:h-16 text-accent" />
         </motion.div>
       </motion.div>
       <motion.p 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8, duration: 0.8 }}
-        className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-12"
+        className="text-base md:text-xl text-slate-300 max-w-2xl mx-auto mb-10 md:mb-12"
       >
         Create, share, and conquer quizzes like never before. Upload your own JSON quiz file and test your knowledge in a flash.
       </motion.p>
@@ -97,17 +97,17 @@ const LandingSection = ({ onStart }: LandingSectionProps) => {
                 >
                   {feature.icon}
                 </motion.div>
-                <CardTitle>{feature.title}</CardTitle>
+                <CardTitle className="text-xl">{feature.title}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-slate-300">{feature.description}</p>
+                <p className="text-slate-300 text-sm md:text-base">{feature.description}</p>
               </CardContent>
             </Card>
           </motion.div>
         ))}
       </div>
 
-      <Button onClick={onStart} size="lg" className="text-xl px-10 py-8 rounded-full glow-on-hover font-bold text-white transition-transform transform hover:scale-105">
+      <Button onClick={onStart} size="lg" className="text-lg md:text-xl px-8 md:px-10 py-6 md:py-8 rounded-full glow-on-hover font-bold text-white transition-transform transform hover:scale-105">
         Get Started
       </Button>
     </div>

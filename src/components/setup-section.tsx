@@ -176,7 +176,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                ))}
             </TabsList>
             <TabsContent value="ai" className="pt-6">
-               <div className="grid md:grid-cols-2 gap-8">
+               <div className="grid md:grid-cols-2 gap-8 items-start">
                  <div className="space-y-6">
                     <div className="space-y-2">
                         <Label htmlFor="topic">Quiz Topic</Label>
@@ -229,7 +229,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                         {isGenerating ? <><Loader2 className="animate-spin mr-2"/>Generating...</> : <><Wand2 className="mr-2"/>Generate Quiz</>}
                     </Button>
                  </div>
-                 <Card className="bg-black/30 text-gray-300">
+                 <Card className="bg-black/30 text-gray-300 hidden md:block">
                     <CardHeader><CardTitle className="text-lg">Unleash the Power of AI</CardTitle></CardHeader>
                     <CardContent>
                       <p className="text-sm">
@@ -244,7 +244,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                </div>
             </TabsContent>
             <TabsContent value="upload" className="pt-6">
-                <div className="grid md:grid-cols-2 gap-8">
+                <div className="grid md:grid-cols-2 gap-8 items-start">
                 {/* Left Column: Upload and Settings */}
                 <div className="space-y-6">
                     <div
@@ -301,7 +301,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                 </div>
                 
                 {/* Right Column: JSON Format Info */}
-                <div>
+                <div className="hidden md:block">
                     <Card className="bg-black/30 text-gray-300">
                     <CardHeader>
                         <CardTitle className="text-lg">JSON Quiz Format</CardTitle>
