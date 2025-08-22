@@ -91,10 +91,6 @@
     border: 2px solid transparent;
     background-clip: content-box;
   }
-
-  .custom-cursor-container * {
-    cursor: none;
-  }
 }
 
 @layer utilities {
