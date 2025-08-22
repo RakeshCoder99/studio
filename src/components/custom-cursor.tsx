@@ -4,42 +4,82 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
 const CustomCursor = () => {
-  const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [cursorVariant, setCursorVariant] = useState('default');
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
-    const handleMouseMove = (event: MouseEvent) => {
-      setMousePosition({ x: event.clientX, y: event.clientY });
+    const mouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    const handleMouseEnter = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('button, a, input, [role="button"], label[for]')) {
+            setCursorVariant('hover');
+        }
+    }
+
+    const handleMouseLeave = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('button, a, input, [role="button"], label[for]')) {
+            setCursorVariant('default');
+        }
+    }
+
+    window.addEventListener('mousemove', mouseMove);
+    window.addEventListener('mouseover', handleMouseEnter);
+    window.addEventListener('mouseout', handleMouseLeave);
+
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mousemove', mouseMove);
+      window.removeEventListener('mouseover', handleMouseEnter);
+      window.removeEventListener('mouseout', handleMouseLeave);
     };
   }, []);
+
+  const variants = {
+    default: {
+      x: mousePosition.x - 8,
+      y: mousePosition.y - 8,
+      height: 16,
+      width: 16,
+      backgroundColor: 'hsl(var(--primary))',
+      mixBlendMode: 'difference'
+    },
+    hover: {
+        x: mousePosition.x - 24,
+        y: mousePosition.y - 24,
+        height: 48,
+        width: 48,
+        backgroundColor: 'hsl(var(--accent))',
+        mixBlendMode: 'difference'
+    }
+  };
 
   if (!isClient) {
     return null;
   }
 
   return (
-    <motion.div
-      className="pointer-events-none fixed left-0 top-0 z-[9999] h-80 w-80 rounded-full"
-      style={{
-        background: 'radial-gradient(circle, rgba(148, 0, 211, 0.2) 0%, rgba(148, 0, 211, 0) 60%)',
-      }}
-      animate={{
-        x: mousePosition.x - 160, // Center the gradient
-        y: mousePosition.y - 160,
-      }}
-      transition={{
-        type: 'tween',
-        ease: 'backOut',
-        duration: 0.1,
-      }}
-    />
+    <>
+      <motion.div
+        className="fixed top-0 left-0 w-4 h-4 rounded-full pointer-events-none z-[9999]"
+        variants={variants}
+        animate={cursorVariant}
+        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+      />
+       <motion.div
+        className="fixed top-0 left-0 w-8 h-8 rounded-full pointer-events-none z-[9999] border-2 border-primary"
+        style={{
+            x: mousePosition.x - 16,
+            y: mousePosition.y - 16,
+        }}
+        transition={{ type: 'spring', stiffness: 100, damping: 20 }}
+      />
+    </>
   );
 };
 
