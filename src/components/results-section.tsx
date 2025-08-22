@@ -149,7 +149,7 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
         <AccordionItem value="item-1" className="glassmorphism text-white border-primary/20 rounded-lg px-6">
           <AccordionTrigger className="text-lg hover:no-underline">Answer Review</AccordionTrigger>
           <AccordionContent>
-            <ScrollArea className="h-72 custom-scrollbar pr-4">
+            <ScrollArea className="h-72 pr-4">
               <div className="space-y-4 text-left">
                 {quizData.map((question, index) => {
                   const userAnswer = userAnswers[index];
