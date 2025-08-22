@@ -72,14 +72,24 @@
   }
   body {
     @apply bg-background text-foreground;
+    scrollbar-color: hsl(var(--primary)) hsl(var(--background));
+    scrollbar-width: thin;
   }
+
   body::-webkit-scrollbar {
-    display: none;
+    width: 8px;
   }
-  body {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+
+  body::-webkit-scrollbar-track {
+    background: hsl(var(--background));
   }
+
+  body::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--primary));
+    border-radius: 10px;
+    border: 2px solid hsl(var(--background));
+  }
+
   .custom-cursor-container * {
     cursor: none;
   }
