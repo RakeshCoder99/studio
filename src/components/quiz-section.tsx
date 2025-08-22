@@ -181,8 +181,8 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
   const currentQuestion = quizData[currentQuestionIndex];
 
   return (
-    <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-      <div className="lg:col-span-3">
+    <div className="w-full grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      <div className="lg:col-span-3 lg:order-2">
         <Card className="glassmorphism text-white border-primary/20 w-full overflow-hidden">
           {imageUrl && (
               <div className="relative w-full h-48">
@@ -198,7 +198,7 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
           )}
           <CardHeader className="pt-6">
             <div className="flex justify-between items-center mb-4">
-              <CardTitle>Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
+              <CardTitle className="text-2xl md:text-3xl">Question {currentQuestionIndex + 1} of {quizData.length}</CardTitle>
               <div className="text-lg font-semibold bg-black/30 px-4 py-2 rounded-lg">{formatTime(timeLeft)}</div>
             </div>
             <Progress value={progress} className="w-full [&>div]:bg-accent" />
@@ -271,7 +271,7 @@ const QuizSection = ({ quizData, timerSettings, onQuizFinish, initialAnswers, im
           </CardFooter>
         </Card>
       </div>
-       <div className="lg:col-span-1">
+       <div className="lg:col-span-1 lg:order-1">
           <StatusPanel
             totalQuestions={quizData.length}
             userAnswers={userAnswers}

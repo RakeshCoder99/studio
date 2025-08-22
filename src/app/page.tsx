@@ -109,8 +109,10 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 sm:p-8 transition-colors duration-700 bg-gradient-to-br from-violet-900 via-blue-900 to-purple-900 animated-gradient">
-      {renderSection()}
+    <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 md:p-8 transition-colors duration-700 bg-gradient-to-br from-violet-900 via-blue-900 to-purple-900 animated-gradient">
+      <div className="w-full max-w-6xl">
+        {renderSection()}
+      </div>
     </main>
   );
 }

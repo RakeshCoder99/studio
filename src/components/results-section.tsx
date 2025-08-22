@@ -101,7 +101,7 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5 }}
-      className="w-full max-w-2xl relative"
+      className="w-full max-w-2xl mx-auto relative"
     >
       {percentage >= 80 && <Confetti />}
       <Card className="glassmorphism text-white border-primary/20 text-center">
@@ -117,27 +117,27 @@ const ResultsSection = ({ score, totalQuestions, onRestart, quizData, userAnswer
             }}
             whileHover={{ scale: 1.2, rotate: [0, 10, -10, 10, 0] }}
           >
-            <Award className="mx-auto h-24 w-24 text-yellow-400" />
+            <Award className="mx-auto h-16 w-16 md:h-24 md:w-24 text-yellow-400" />
           </motion.div>
-          <CardTitle className="text-4xl font-bold mt-4">Quiz Complete!</CardTitle>
-          <CardDescription className="text-slate-300 text-lg">{getFeedback()}</CardDescription>
+          <CardTitle className="text-3xl md:text-4xl font-bold mt-4">Quiz Complete!</CardTitle>
+          <CardDescription className="text-slate-300 text-base md:text-lg">{getFeedback()}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex items-center justify-center space-x-4">
-            <div className="p-8 bg-black/30 rounded-lg">
-              <div className="text-6xl font-extrabold text-accent">
+          <div className="flex flex-col sm:flex-row items-center justify-center sm:space-x-4 space-y-4 sm:space-y-0">
+            <div className="p-4 sm:p-8 bg-black/30 rounded-lg w-full sm:w-auto">
+              <div className="text-4xl sm:text-6xl font-extrabold text-accent">
                 <AnimatedNumber value={score} />
               </div>
-              <div className="text-sm text-slate-400">Correct Answers</div>
+              <div className="text-xs sm:text-sm text-slate-400">Correct Answers</div>
             </div>
-            <div className="text-5xl font-light text-slate-400">/</div>
-            <div className="p-8 bg-black/30 rounded-lg">
-              <div className="text-6xl font-extrabold">{totalQuestions}</div>
-              <div className="text-sm text-slate-400">Total Questions</div>
+            <div className="text-3xl sm:text-5xl font-light text-slate-400 hidden sm:block">/</div>
+            <div className="p-4 sm:p-8 bg-black/30 rounded-lg w-full sm:w-auto">
+              <div className="text-4xl sm:text-6xl font-extrabold">{totalQuestions}</div>
+              <div className="text-xs sm:text-sm text-slate-400">Total Questions</div>
             </div>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold">You scored <span className="text-accent">{percentage}%</span></p>
+            <p className="text-xl md:text-2xl font-bold">You scored <span className="text-accent">{percentage}%</span></p>
           </div>
           <Button onClick={onRestart} size="lg" className="w-full text-lg py-7 glow-on-hover font-bold bg-primary hover:bg-primary/90">
             <Repeat className="mr-2" /> Restart Quiz
