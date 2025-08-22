@@ -73,6 +73,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  .custom-cursor-container * {
+    cursor: none;
+  }
 }
 
 @layer utilities {

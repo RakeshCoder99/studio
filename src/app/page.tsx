@@ -8,6 +8,7 @@ import SetupSection from '@/components/setup-section';
 import QuizSection from '@/components/quiz-section';
 import ResultsSection from '@/components/results-section';
 import { cn } from '@/lib/utils';
+import CustomCursor from '@/components/custom-cursor';
 
 export type QuizStartData = {
   questions: QuizQuestion[];
@@ -110,6 +111,7 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 sm:p-8 transition-colors duration-700 bg-gradient-to-br from-violet-900 via-blue-900 to-purple-900 animated-gradient">
+      <CustomCursor />
       {renderSection()}
     </main>
   );
