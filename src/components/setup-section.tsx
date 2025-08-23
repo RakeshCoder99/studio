@@ -137,34 +137,17 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     }
   };
   
-  const handleNumberChange = (setter: (value: number) => void, min: number, max?: number) => (e: ChangeEvent<HTMLInputElement>) => {
+  const handleNumberChange = (setter: (value: number | '') => void, min: number) => (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (value === '') {
-        setter(min);
+        setter('');
         return;
     }
     let num = parseInt(value, 10);
     if (isNaN(num)) {
         num = min;
     }
-    if (max !== undefined) {
-        num = Math.min(max, num);
-    }
     setter(Math.max(min, num));
-  }
-
-  const handleNumQuestionsChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (value === '') {
-      setNumQuestions('');
-      return;
-    }
-    let num = parseInt(value, 10);
-    if (isNaN(num)) {
-      num = 0;
-    }
-    num = Math.min(10, num);
-    setNumQuestions(Math.max(0, num));
   }
 
   const tabs = [
@@ -217,9 +200,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                           type="number"
                           placeholder="e.g., 5"
                           value={numQuestions}
-                          onChange={handleNumQuestionsChange}
+                          onChange={handleNumberChange(setNumQuestions, 0)}
                           min={0}
-                          max={10}
                           className="w-full md:w-24 bg-transparent"
                         />
                     </div>
@@ -231,7 +213,10 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                             id="duration-ai"
                             type="number"
                             value={duration}
-                            onChange={handleNumberChange(setDuration, 0)}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                setDuration(Math.max(0, value === '' ? 0 : parseInt(value, 10)))
+                            }}
                             min={0}
                             className="w-24 bg-transparent"
                             />
@@ -301,7 +286,10 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                         id="duration"
                         type="number"
                         value={duration}
-                        onChange={handleNumberChange(setDuration, 0)}
+                        onChange={(e) => {
+                            const value = e.target.value;
+                            setDuration(Math.max(0, value === '' ? 0 : parseInt(value, 10)))
+                        }}
                         min={0}
                         className="w-24 bg-transparent"
                         />
