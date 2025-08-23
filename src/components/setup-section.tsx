@@ -21,7 +21,7 @@ type SetupSectionProps = {
 
 const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   const [file, setFile] = useState<File | null>(null);
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState<number | ''>(10);
   const [autoSubmit, setAutoSubmit] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [quizTopic, setQuizTopic] = useState('');
@@ -87,7 +87,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
             throw new Error("Invalid JSON structure");
         }
 
-        onStartQuiz({ questions: data, settings: { duration, autoSubmit } });
+        onStartQuiz({ questions: data, settings: { duration: duration || 0, autoSubmit } });
       } catch (error) {
         toast({
           variant: 'destructive',
@@ -123,7 +123,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
       onStartQuiz({ 
         questions: data.questions, 
         imageUrl: data.imageUrl,
-        settings: { duration, autoSubmit } 
+        settings: { duration: duration || 0, autoSubmit } 
       });
     } catch (error) {
       console.error(error);
@@ -149,6 +149,17 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     }
     setter(Math.max(min, num));
   }
+
+  const handleDurationChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === '') {
+      setDuration('');
+      return;
+    }
+    const num = parseInt(value, 10);
+    setDuration(Math.max(0, isNaN(num) ? 0 : num));
+  };
+
 
   const tabs = [
     { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/>, className: "data-[state=active]:bg-accent" },
@@ -212,11 +223,9 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                             <Input
                             id="duration-ai"
                             type="number"
+                            placeholder="e.g., 10"
                             value={duration}
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                setDuration(Math.max(0, value === '' ? 0 : parseInt(value, 10)))
-                            }}
+                            onChange={handleDurationChange}
                             min={0}
                             className="w-24 bg-transparent"
                             />
@@ -285,11 +294,9 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                         <Input
                         id="duration"
                         type="number"
+                        placeholder="e.g., 10"
                         value={duration}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            setDuration(Math.max(0, value === '' ? 0 : parseInt(value, 10)))
-                        }}
+                        onChange={handleDurationChange}
                         min={0}
                         className="w-24 bg-transparent"
                         />
