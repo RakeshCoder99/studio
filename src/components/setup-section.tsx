@@ -25,7 +25,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   const [autoSubmit, setAutoSubmit] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [quizTopic, setQuizTopic] = useState('');
-  const [numQuestions, setNumQuestions] = useState(5);
+  const [numQuestions, setNumQuestions] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
   
   const { toast } = useToast();
@@ -194,8 +194,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                           id="num-questions" 
                           type="number"
                           value={numQuestions}
-                          onChange={handleNumberChange(setNumQuestions, 1, 10)}
-                          min={1}
+                          onChange={handleNumberChange(setNumQuestions, 0, 10)}
+                          min={0}
                           max={10}
                           className="w-24 bg-transparent"
                         />
@@ -338,5 +338,3 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
 };
 
 export default SetupSection;
-
-    
