@@ -21,11 +21,11 @@ type SetupSectionProps = {
 
 const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
   const [file, setFile] = useState<File | null>(null);
-  const [duration, setDuration] = useState(10);
+  const [duration, setDuration] = useState(0);
   const [autoSubmit, setAutoSubmit] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [quizTopic, setQuizTopic] = useState('');
-  const [numQuestions, setNumQuestions] = useState(0);
+  const [numQuestions, setNumQuestions] = useState<number | ''>('');
   const [isGenerating, setIsGenerating] = useState(false);
   
   const { toast } = useToast();
@@ -108,6 +108,14 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
       });
       return;
     }
+    if (numQuestions === '' || numQuestions <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Number of Questions',
+        description: 'Please enter a valid number of questions.',
+      });
+      return;
+    }
 
     setIsGenerating(true);
     try {
@@ -145,6 +153,20 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
     setter(Math.max(min, num));
   }
 
+  const handleNumQuestionsChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === '') {
+      setNumQuestions('');
+      return;
+    }
+    let num = parseInt(value, 10);
+    if (isNaN(num)) {
+      num = 0;
+    }
+    num = Math.min(10, num);
+    setNumQuestions(Math.max(0, num));
+  }
+
   const tabs = [
     { id: "ai", label: "Generate with AI", icon: <Wand2 className="mr-2"/>, className: "data-[state=active]:bg-accent" },
     { id: "upload", label: "Upload File", icon: <UploadCloud className="mr-2"/>, className: "data-[state=active]:bg-primary" }
@@ -164,7 +186,7 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="ai" className="w-full">
-            <TabsList>
+            <TabsList className="grid w-full grid-cols-2 md:w-auto md:inline-flex">
                {tabs.map((tab) => (
                  <TabsTrigger 
                     key={tab.id} 
@@ -193,11 +215,12 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                         <Input 
                           id="num-questions" 
                           type="number"
+                          placeholder="e.g., 5"
                           value={numQuestions}
-                          onChange={handleNumberChange(setNumQuestions, 0, 10)}
+                          onChange={handleNumQuestionsChange}
                           min={0}
                           max={10}
-                          className="w-24 bg-transparent"
+                          className="w-full md:w-24 bg-transparent"
                         />
                     </div>
                      <div className="space-y-4">
@@ -208,8 +231,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                             id="duration-ai"
                             type="number"
                             value={duration}
-                            onChange={handleNumberChange(setDuration, 1)}
-                            min={1}
+                            onChange={handleNumberChange(setDuration, 0)}
+                            min={0}
                             className="w-24 bg-transparent"
                             />
                         </div>
@@ -278,8 +301,8 @@ const SetupSection = ({ onStartQuiz, onBack }: SetupSectionProps) => {
                         id="duration"
                         type="number"
                         value={duration}
-                        onChange={handleNumberChange(setDuration, 1)}
-                        min={1}
+                        onChange={handleNumberChange(setDuration, 0)}
+                        min={0}
                         className="w-24 bg-transparent"
                         />
                     </div>
